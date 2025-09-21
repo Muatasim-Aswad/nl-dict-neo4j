@@ -1,69 +1,187 @@
-export enum Form {
-  Noun = 'noun',
-  Verb = 'verb',
-  Adjective = 'adjective',
-  Adverb = 'adverb',
-  Pronoun = 'pronoun',
-  Preposition = 'preposition',
-  Conjunction = 'conjunction',
-  Interjection = 'interjection',
-  Article = 'article',
-  Numeral = 'numeral',
-}
+import { z } from 'zod';
 
-export enum VerbTypes {
-  Imperative = 'imperative',
-  Infinitive = 'infinitive',
-  PresentSingularFirst = 'present singular first',
-  PresentSingularSecond = 'present singular second',
-  PresentSingularThird = 'present singular third',
-  PresentPlural = 'present plural',
-  PastSingular = 'past singular',
-  PastPlural = 'past plural',
-  PastParticiple = 'past participle',
-  PresentParticiple = 'present participle',
-  PresentSubjunctive = 'present subjunctive',
-  PastSubjunctive = 'past subjunctive',
-}
+// *--------------------------------------------------------------------
+// * SCHEMAS
+// *--------------------------------------------------------------------
 
-export enum AdjectiveTypes {
-  Base = 'base',
-  Comparative = 'comparative',
-  Superlative = 'superlative',
-  BaseInflected = 'base inflected',
-  ComparativeInflected = 'comparative inflected',
-  SuperlativeInflected = 'superlative inflected',
-}
+// Word Forms
+export const FormSchema = z.enum([
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'preposition',
+  'conjunction',
+  'interjection',
+  'article',
+  'numeral',
+]);
 
-export enum NounTypes {
-  Singular = 'singular',
-  Plural = 'plural',
-  Diminutive = 'diminutive',
-  Genitive = 'genitive',
-}
+// Verb types
+export const VerbTypesSchema = z.enum([
+  'imperative',
+  'infinitive',
+  'present singular first',
+  'present singular second',
+  'present singular third',
+  'present plural',
+  'past singular',
+  'past plural',
+  'past participle',
+  'present participle',
+  'present subjunctive',
+  'past subjunctive',
+]);
 
-export enum AdverbTypes {
-  Base = 'base',
-  Comparative = 'comparative',
-  Superlative = 'superlative',
-}
+// Adjective types
+export const AdjectiveTypesSchema = z.enum([
+  'base',
+  'comparative',
+  'superlative',
+  'base inflected',
+  'comparative inflected',
+  'superlative inflected',
+]);
 
-export function isVerbType(value: string): value is VerbTypes {
-  return Object.values(VerbTypes).includes(value as VerbTypes);
-}
+// Noun types
+export const NounTypesSchema = z.enum([
+  'singular',
+  'plural',
+  'diminutive',
+  'genitive',
+]);
 
-export function isNounType(value: string): value is NounTypes {
-  return Object.values(NounTypes).includes(value as NounTypes);
-}
+// Adverb types
+export const AdverbTypesSchema = z.enum(['base', 'comparative', 'superlative']);
 
-export function isAdjectiveType(value: string): value is AdjectiveTypes {
-  return Object.values(AdjectiveTypes).includes(value as AdjectiveTypes);
-}
+// Article
+export const ArticleSchema = z.enum(['de', 'het']);
 
-export function isAdverbType(value: string): value is AdverbTypes {
-  return Object.values(AdverbTypes).includes(value as AdverbTypes);
-}
+// *--------------------------------------------------------------------
+// * RELATIONSHIP SCHEMAS
+// *--------------------------------------------------------------------
 
-export function isForm(value: string): value is Form {
-  return Object.values(Form).includes(value as Form);
-}
+// Semantic relationships
+export const SemanticRelationshipsSchema = z.enum([
+  'SYNONYM_OF',
+  'ANTONYM_OF',
+  'RELATED_TO',
+  'HYPONYM_OF', // hyponym -> hypernym (e.g. 'appel' HYPONYM_OF 'vrucht')
+  'MERONYM_OF', // meronym -> holonym (e.g. 'blad' MERONYM_OF 'boom')
+  'BELONGS_TO_FIELD', // word -> semantic field/domain
+]);
+
+// Register relationships
+export const RegisterRelationshipsSchema = z.enum([
+  'FORMAL_OF',
+  'INFORMAL_OF',
+  'ARCHAIC_OF',
+  'SLANG_OF',
+  'REGIONAL_OF',
+]);
+
+// Morphological relationships
+export const MorphologicalRelationshipsSchema = z.enum([
+  'HAS_ROOT',
+  'DERIVED_FROM',
+  'INFLECTION_OF',
+]);
+
+// Cross form relationships
+export const CrossFormRelationshipsSchema = z.enum([
+  'ADVERB_OF',
+  'NOUN_OF',
+  'VERB_OF',
+  'ADJECTIVE_OF',
+]);
+
+// Noun relationships
+export const NounRelationshipsSchema = z.enum([
+  'ARTICLE_OF',
+  'PLURAL_OF',
+  'DIMINUTIVE_OF',
+]);
+
+// Degree relationships
+export const DegreeRelationshipsSchema = z.enum([
+  'COMPARATIVE_OF',
+  'SUPERLATIVE_OF',
+]);
+
+// Verb conjugation relationships
+export const VerbConjugationRelationshipsSchema = z.enum([
+  'IMPERATIVE_OF',
+  'PRESENT_SINGULAR_FIRST_OF',
+  'PRESENT_SINGULAR_SECOND_OF',
+  'PRESENT_SINGULAR_THIRD_OF',
+  'PRESENT_PLURAL_OF',
+  'PAST_SINGULAR_OF',
+  'PAST_PLURAL_OF',
+  'PAST_PARTICIPLE_OF',
+  'PRESENT_PARTICIPLE_OF',
+  'PRESENT_SUBJUNCTIVE_OF',
+  'PAST_SUBJUNCTIVE_OF',
+]);
+
+// Combined union schema for all relationship types
+export const RelationshipTypesSchema = z.union([
+  SemanticRelationshipsSchema,
+  RegisterRelationshipsSchema,
+  MorphologicalRelationshipsSchema,
+  CrossFormRelationshipsSchema,
+  NounRelationshipsSchema,
+  DegreeRelationshipsSchema,
+  VerbConjugationRelationshipsSchema,
+]);
+
+// *--------------------------------------------------------------------
+// * TYPES
+// *--------------------------------------------------------------------
+
+export type Form = z.infer<typeof FormSchema>;
+export type VerbTypes = z.infer<typeof VerbTypesSchema>;
+export type AdjectiveTypes = z.infer<typeof AdjectiveTypesSchema>;
+export type NounTypes = z.infer<typeof NounTypesSchema>;
+export type AdverbTypes = z.infer<typeof AdverbTypesSchema>;
+export type Article = z.infer<typeof ArticleSchema>;
+export type SemanticRelationships = z.infer<typeof SemanticRelationshipsSchema>;
+export type RegisterRelationships = z.infer<typeof RegisterRelationshipsSchema>;
+export type MorphologicalRelationships = z.infer<
+  typeof MorphologicalRelationshipsSchema
+>;
+export type CrossFormRelationships = z.infer<
+  typeof CrossFormRelationshipsSchema
+>;
+export type NounRelationships = z.infer<typeof NounRelationshipsSchema>;
+export type DegreeRelationships = z.infer<typeof DegreeRelationshipsSchema>;
+export type VerbConjugationRelationships = z.infer<
+  typeof VerbConjugationRelationshipsSchema
+>;
+export type RelationshipTypes = z.infer<typeof RelationshipTypesSchema>;
+
+// *--------------------------------------------------------------------
+// * UTILITIES
+// *--------------------------------------------------------------------
+
+// Helper object that combines all relationship enum values using Zod schemas
+export const AllRelationshipTypes = {
+  ...SemanticRelationshipsSchema.enum,
+  ...RegisterRelationshipsSchema.enum,
+  ...MorphologicalRelationshipsSchema.enum,
+  ...CrossFormRelationshipsSchema.enum,
+  ...NounRelationshipsSchema.enum,
+  ...DegreeRelationshipsSchema.enum,
+  ...VerbConjugationRelationshipsSchema.enum,
+} as const;
+
+// Utility to get all relationships of a specific category using Zod enum values
+export const RelationshipCategories = {
+  semantic: SemanticRelationshipsSchema.options,
+  register: RegisterRelationshipsSchema.options,
+  morphological: MorphologicalRelationshipsSchema.options,
+  crossForm: CrossFormRelationshipsSchema.options,
+  noun: NounRelationshipsSchema.options,
+  degree: DegreeRelationshipsSchema.options,
+  verbConjugation: VerbConjugationRelationshipsSchema.options,
+} as const;

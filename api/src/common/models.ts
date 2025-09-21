@@ -1,39 +1,60 @@
+import { z } from 'zod';
 import {
-  Form,
-  VerbTypes,
-  NounTypes,
-  AdjectiveTypes,
-  AdverbTypes,
+  FormSchema,
+  VerbTypesSchema,
+  NounTypesSchema,
+  AdjectiveTypesSchema,
+  AdverbTypesSchema,
+  RelationshipTypesSchema,
+  ArticleSchema,
 } from './enums';
 
-// App level type
-export interface Relationship {
-  type: string;
-  target: string;
-}
+// *--------------------------------------------------------------------
+// * SCHEMAS
+// *--------------------------------------------------------------------
 
-// App and DB level types, except where prefixed with _ then it's only app level
-export interface Word {
-  text: string;
-  form?: Form[];
-  irregular?: true;
-  _relationships?: Relationship[];
-}
+// Relationship schema
+export const RelationshipSchema = z.object({
+  type: RelationshipTypesSchema,
+  target: z.string().min(1, 'Relationship target is required'),
+});
 
-export interface Verb extends Word {
-  type?: VerbTypes[];
-  separable?: true;
-}
+// Base Word
+export const WordSchema = z.object({
+  text: z.string().min(1, 'Word text is required'),
+  form: z.array(FormSchema).optional(),
+  irregular: z.literal(true).optional(),
+  _relationships: z.array(RelationshipSchema).optional(),
+});
 
-export interface Noun extends Word {
-  type?: NounTypes[];
-  article?: 'de' | 'het';
-}
+// Verb
+export const VerbSchema = WordSchema.extend({
+  type: z.array(VerbTypesSchema).optional(),
+  separable: z.literal(true).optional(),
+});
 
-export interface Adjective extends Word {
-  type?: AdjectiveTypes[];
-}
+// Noun
+export const NounSchema = WordSchema.extend({
+  type: z.array(NounTypesSchema).optional(),
+  article: ArticleSchema.optional(),
+});
 
-export interface Adverb extends Word {
-  type?: AdverbTypes[];
-}
+// Adjective
+export const AdjectiveSchema = WordSchema.extend({
+  type: z.array(AdjectiveTypesSchema).optional(),
+});
+
+// Adverb
+export const AdverbSchema = WordSchema.extend({
+  type: z.array(AdverbTypesSchema).optional(),
+});
+
+// *--------------------------------------------------------------------
+// * TYPES
+// *--------------------------------------------------------------------
+export type Relationship = z.infer<typeof RelationshipSchema>;
+export type Word = z.infer<typeof WordSchema>;
+export type Verb = z.infer<typeof VerbSchema>;
+export type Noun = z.infer<typeof NounSchema>;
+export type Adjective = z.infer<typeof AdjectiveSchema>;
+export type Adverb = z.infer<typeof AdverbSchema>;

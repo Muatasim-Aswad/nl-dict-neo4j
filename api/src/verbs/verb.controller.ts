@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
 import { CreateVerbDto } from './dto/verb.dto';
 import { VerbService } from './verb.service';
@@ -43,11 +36,5 @@ export class VerbController {
       message: 'Sample verbs loaded successfully',
       count: results.length,
     };
-  }
-
-  @Get('health/test-connection')
-  @ApiOperation({ summary: 'Test database connection' })
-  async testConnection(): Promise<{ message: string; timestamp: Date }> {
-    return this.verbService.testConnection();
   }
 }

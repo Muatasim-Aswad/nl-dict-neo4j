@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { VerbModule } from './verbs/verb.module';
-import { WordModule } from './words/word.module';
 
 @Module({
   imports: [
@@ -10,7 +9,6 @@ import { WordModule } from './words/word.module';
       envFilePath: '.env',
     }),
     VerbModule,
-    WordModule,
   ],
   controllers: [],
   providers: [],

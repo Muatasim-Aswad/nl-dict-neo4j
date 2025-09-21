@@ -1,26 +1,22 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateVerbType } from './dto/verb.dto';
 import { VerbRepository } from './verb.repository';
+import { VerbMapper } from './dto/verb.mapper';
 
 @Injectable()
 export class VerbService {
-  constructor(private verbRepository: VerbRepository) {}
+  constructor(
+    private verbRepository: VerbRepository,
+    private verbMapper: VerbMapper,
+  ) {}
 
   async createVerb(createVerbDto: CreateVerbType): Promise<true> {
-    try {
-      // Insert the verb
-      await this.verbRepository.insertVerb(createVerbDto);
-
-      // Return the created verb with timestamp
-      return true;
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      throw new BadRequestException(
-        `Failed to create verb: ${error instanceof Error ? error.message : 'Unknown error'}`,
-      );
-    }
+    // Map DTO to entities
+    const nodes = this.verbMapper.mapCreateVerbToEntities(createVerbDto);
+    // Insert the verb
+    await this.verbRepository.insertVerb(createVerbDto.infinitive, nodes);
+    // Return the created verb with timestamp
+    return true;
   }
 
   async createMultipleVerbs(verbs: CreateVerbType[]): Promise<true[]> {
@@ -43,26 +39,5 @@ export class VerbService {
     }
 
     return results;
-  }
-
-  async testConnection(): Promise<{ message: string; timestamp: Date }> {
-    try {
-      // Use the Neo4jService to test the connection directly
-      const session = this.verbRepository['neo4jService'].getSession();
-      try {
-        const result = await session.run('RETURN "Hello Neo4j!" as message');
-        const message = result.records[0].get('message') as string;
-        return {
-          message: `Database connection successful: ${message}`,
-          timestamp: new Date(),
-        };
-      } finally {
-        await session.close();
-      }
-    } catch (error) {
-      throw new BadRequestException(
-        `Database connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-      );
-    }
   }
 }
