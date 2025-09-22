@@ -10,7 +10,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ZodValidationPipe());
 
   // Enable CORS for frontend development
-  // app.enableCors();
+  app.enableCors();
 
   // Swagger configuration
   const config = new DocumentBuilder()
