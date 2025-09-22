@@ -1,0 +1,22 @@
+packages:
+  - nest-api
+  - next-frontend
+  - contract
+
+ignoredBuiltDependencies:
+  - "@scarf/scarf"
+  - unrs-resolver
+
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "@tailwindcss/oxide"
+  - esbuild
+
+engineStrict: true
+useNodeVersion: 22.19.0
+nodeVersion: 22.19.0
+packageManagerStrict: true
+packageManagerStrictVersion: true
+managePackageManagerVersions: true
+
+minimumReleaseAge: 2880

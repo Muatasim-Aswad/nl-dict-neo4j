@@ -1,0 +1,66 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install & Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.16.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Cache turbo + Next.js build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .turbo
+            apps/frontend/.next/cache
+          key: ${{ runner.os }}-build-caches-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-build-caches-${{ hashFiles('pnpm-lock.yaml') }}-
+            ${{ runner.os }}-build-caches-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup environment
+        run: cd apps/frontend && cp .env.local.example .env.local && cd ../..
+
+      - name: Run build
+        run: pnpm run build
+
+      - name: Run validate
+        run: pnpm run validate
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: turbo-logs
+          path: .turbo/
+          if-no-files-found: ignore

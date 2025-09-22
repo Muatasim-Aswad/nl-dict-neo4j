@@ -1,0 +1,37 @@
+{
+  "scripts": {
+    "bootstrap": "pnpm install && husky && turbo run build --filter=@this/contract",
+    "dev": "turbo run dev --ui=tui",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "validate": "turbo run check-types lint",
+    "clean": "pnpm clean:turbo && pnpm clean:deps && pnpm clean:build && pnpm clean:cache",
+    "clean:turbo": "rm -rf .turbo */.turbo",
+    "clean:deps": "rm -rf node_modules */node_modules",
+    "clean:build": "rm -rf */dist */.next */out",
+    "clean:cache": "rm -rf */.eslintcache */tsconfig.tsbuildinfo",
+    "postinstall": "pnpm audit --audit-level=low && pnpm outdated"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "turbo": "^2.5.6"
+  },
+  "name": "dutch-dictionary-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.16.1",
+  "engines": {
+    "node": ">=22.19.0",
+    "pnpm": ">=10.16.1"
+  },
+  "engines-strict": true,
+  "workspaces": {
+    "packages": [
+      "nest-api",
+      "next-frontend",
+      "contract"
+    ]
+  }
+}
